@@ -10,7 +10,6 @@ let entries = [];
 let history = [];
 let editingId = null;
 
-// ---------- Yardımcılar ----------
 function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
@@ -61,12 +60,16 @@ function addHistory(message, entryId, action) {
     action,
     timestamp: nowISO()
   });
-  // Çok büyümesin diye son 500 kaydı tut
   if (history.length > 500) history = history.slice(0, 500);
 }
 
-// ---------- UI ----------
 const $ = (sel) => document.querySelector(sel);
+
+function escapeHtml(str) {
+  const d = document.createElement("div");
+  d.textContent = str;
+  return d.innerHTML;
+}
 
 function renderList(filterText = "", filterTag = "") {
   const list = $("#entry-list");
@@ -114,12 +117,6 @@ function renderList(filterText = "", filterTag = "") {
   });
 }
 
-function escapeHtml(str) {
-  const d = document.createElement("div");
-  d.textContent = str;
-  return d.innerHTML;
-}
-
 function updateTagFilter() {
   const select = $("#filter-tag");
   const current = select.value;
@@ -142,6 +139,7 @@ function openNew() {
   $("#entry-body").value = "";
   $("#entry-tags").value = "";
   $("#entry-commit-msg").value = "";
+  $("#btn-delete").classList.add("hidden");
   $("#modal").classList.remove("hidden");
   $("#entry-title").focus();
 }
@@ -155,6 +153,7 @@ function openEdit(id) {
   $("#entry-body").value = e.body;
   $("#entry-tags").value = (e.tags || []).join(", ");
   $("#entry-commit-msg").value = "";
+  $("#btn-delete").classList.remove("hidden");
   $("#modal").classList.remove("hidden");
 }
 
@@ -208,6 +207,18 @@ function handleSubmit(ev) {
   closeModal();
 }
 
+function deleteEntry() {
+  if (!editingId) return;
+  if (!confirm("Bu kaydı silmek istediğinize emin misiniz?")) return;
+  const e = entries.find((x) => x.id === editingId);
+  entries = entries.filter((x) => x.id !== editingId);
+  addHistory(`Silindi: ${e ? e.title : editingId}`, editingId, "delete");
+  save();
+  updateTagFilter();
+  renderList($("#search").value, $("#filter-tag").value);
+  closeModal();
+}
+
 function renderHistory() {
   const list = $("#history-list");
   list.innerHTML = "";
@@ -243,6 +254,24 @@ function exportData() {
   URL.revokeObjectURL(url);
 }
 
+function importData(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (Array.isArray(data.entries)) entries = data.entries;
+      if (Array.isArray(data.history)) history = data.history;
+      save();
+      updateTagFilter();
+      renderList();
+      alert("İçe aktarma tamamlandı.");
+    } catch {
+      alert("Geçersiz dosya.");
+    }
+  };
+  reader.readAsText(file);
+}
+
 function toggleTheme() {
   const html = document.documentElement;
   const next = html.getAttribute("data-theme") === "light" ? "dark" : "light";
@@ -256,7 +285,6 @@ function initTheme() {
   if (saved === "light") document.documentElement.setAttribute("data-theme", "light");
 }
 
-// ---------- Başlat ----------
 function init() {
   load();
   initTheme();
@@ -265,6 +293,7 @@ function init() {
 
   $("#btn-new").addEventListener("click", openNew);
   $("#btn-cancel").addEventListener("click", closeModal);
+  $("#btn-delete").addEventListener("click", deleteEntry);
   $("#entry-form").addEventListener("submit", handleSubmit);
   $("#btn-history").addEventListener("click", () => {
     renderHistory();
@@ -283,12 +312,40 @@ function init() {
     renderList($("#search").value, e.target.value);
   });
 
-  // Modal dışına tıklayınca kapat
   $("#modal").addEventListener("click", (e) => {
     if (e.target.id === "modal") closeModal();
   });
   $("#history-modal").addEventListener("click", (e) => {
     if (e.target.id === "history-modal") $("#history-modal").classList.add("hidden");
+  });
+
+  // İçe aktarma
+  const importInput = document.createElement("input");
+  importInput.type = "file";
+  importInput.accept = ".json,application/json";
+  importInput.style.display = "none";
+  importInput.addEventListener("change", () => {
+    if (importInput.files[0]) importData(importInput.files[0]);
+    importInput.value = "";
+  });
+  document.body.appendChild(importInput);
+
+  const btnImport = document.createElement("button");
+  btnImport.className = "btn";
+  btnImport.textContent = "İçe Aktar";
+  btnImport.addEventListener("click", () => importInput.click());
+  $(".header-actions").insertBefore(btnImport, $("#btn-theme"));
+
+  // Klavye kısayolları
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeModal();
+      $("#history-modal").classList.add("hidden");
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === "n") {
+      e.preventDefault();
+      openNew();
+    }
   });
 }
 
