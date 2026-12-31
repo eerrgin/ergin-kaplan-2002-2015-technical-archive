@@ -36,7 +36,6 @@
       </div>
     </main>
 
-    <!-- Yeni / Düzenle Modal -->
     <div id="modal" class="modal hidden">
       <div class="modal-content">
         <h2 id="modal-title">Yeni Kayıt</h2>
@@ -54,6 +53,7 @@
             <input type="text" id="entry-commit-msg" placeholder="Örn: Sistem güncellemesi notu eklendi">
           </label>
           <div class="modal-actions">
+            <button type="button" id="btn-delete" class="btn danger hidden">Sil</button>
             <button type="button" id="btn-cancel" class="btn">İptal</button>
             <button type="submit" class="btn primary">Kaydet</button>
           </div>
@@ -61,7 +61,6 @@
       </div>
     </div>
 
-    <!-- Geçmiş Modal -->
     <div id="history-modal" class="modal hidden">
       <div class="modal-content wide">
         <h2>Kayıt Geçmişi (Commitler)</h2>
