@@ -272,6 +272,43 @@ function importData(file) {
   reader.readAsText(file);
 }
 
+function seedDemo() {
+  if (entries.length > 0 && !confirm("Mevcut kayıtların üzerine örnek veri eklensin mi?")) return;
+
+  const samples = [
+    { title: "Sistem başlatma notu", body: "İlk kurulum ve temel ayarlar tamamlandı.", tags: ["sistem"] },
+    { title: "Günlük kontrol", body: "Loglar ve servis durumları kontrol edildi.", tags: ["görev", "sistem"] },
+    { title: "Yedekleme", body: "Haftalık yedek alındı ve doğrulandı.", tags: ["sistem"] },
+    { title: "Fikir notu", body: "Yeni bir araç için taslak düşünceler.", tags: ["not"] },
+    { title: "Hata düzeltmesi", body: "Küçük bir hata giderildi ve test edildi.", tags: ["sistem"] }
+  ];
+
+  samples.forEach((s, i) => {
+    const id = uid();
+    const t = new Date(Date.now() - (samples.length - i) * 3600000).toISOString();
+    entries.push({
+      id,
+      title: s.title,
+      body: s.body,
+      tags: s.tags,
+      createdAt: t,
+      updatedAt: t,
+      version: 1
+    });
+    addHistory(`Oluşturuldu: ${s.title}`, id, "create");
+  });
+
+  // Ek geçmiş kayıtları (demo için çok sayıda)
+  for (let i = 0; i < 50; i++) {
+    addHistory(`Demo commit #${i + 1}`, null, "demo");
+  }
+
+  save();
+  updateTagFilter();
+  renderList();
+  alert("Örnek kayıtlar ve geçmiş eklendi.");
+}
+
 function toggleTheme() {
   const html = document.documentElement;
   const next = html.getAttribute("data-theme") === "light" ? "dark" : "light";
@@ -319,7 +356,6 @@ function init() {
     if (e.target.id === "history-modal") $("#history-modal").classList.add("hidden");
   });
 
-  // İçe aktarma
   const importInput = document.createElement("input");
   importInput.type = "file";
   importInput.accept = ".json,application/json";
@@ -336,7 +372,13 @@ function init() {
   btnImport.addEventListener("click", () => importInput.click());
   $(".header-actions").insertBefore(btnImport, $("#btn-theme"));
 
-  // Klavye kısayolları
+  const btnSeed = document.createElement("button");
+  btnSeed.className = "btn";
+  btnSeed.textContent = "Demo Veri";
+  btnSeed.title = "Örnek kayıtlar ekle";
+  btnSeed.addEventListener("click", seedDemo);
+  $(".header-actions").insertBefore(btnSeed, $("#btn-theme"));
+
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       closeModal();
