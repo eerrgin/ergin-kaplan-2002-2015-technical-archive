@@ -9,12 +9,72 @@
 <body>
   <div id="app">
     <header>
-      <h1>Ergin Kaplan Sistem Defteri</h1>
-      <p class="subtitle">Kayıt tutan, geçmişi saklayan kişisel sistem defteri</p>
+      <div class="header-top">
+        <h1>Ergin Kaplan Sistem Defteri</h1>
+        <div class="header-actions">
+          <button id="btn-new" class="btn primary">Yeni Kayıt</button>
+          <button id="btn-history" class="btn">Geçmiş</button>
+          <button id="btn-export" class="btn">Dışa Aktar</button>
+          <button id="btn-theme" class="btn" title="Tema değiştir">☾</button>
+        </div>
+      </div>
+      <p class="subtitle">Kayıtlar arası geçmiş tutan kişisel sistem defteri</p>
     </header>
+
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Ara..." aria-label="Ara">
+      <select id="filter-tag">
+        <option value="">Tüm etiketler</option>
+      </select>
+    </div>
+
     <main>
-      <p>Yükleniyor...</p>
+      <div id="entry-list" class="entry-list"></div>
+      <div id="empty-state" class="empty-state hidden">
+        <p>Henüz kayıt yok.</p>
+        <p>Yeni bir kayıt ekleyerek başlayın.</p>
+      </div>
     </main>
+
+    <!-- Yeni / Düzenle Modal -->
+    <div id="modal" class="modal hidden">
+      <div class="modal-content">
+        <h2 id="modal-title">Yeni Kayıt</h2>
+        <form id="entry-form">
+          <label>Başlık
+            <input type="text" id="entry-title" required maxlength="200">
+          </label>
+          <label>İçerik
+            <textarea id="entry-body" rows="10" required></textarea>
+          </label>
+          <label>Etiketler (virgülle ayırın)
+            <input type="text" id="entry-tags" placeholder="sistem, not, görev">
+          </label>
+          <label>Commit mesajı (bu kaydın özeti)
+            <input type="text" id="entry-commit-msg" placeholder="Örn: Sistem güncellemesi notu eklendi">
+          </label>
+          <div class="modal-actions">
+            <button type="button" id="btn-cancel" class="btn">İptal</button>
+            <button type="submit" class="btn primary">Kaydet</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Geçmiş Modal -->
+    <div id="history-modal" class="modal hidden">
+      <div class="modal-content wide">
+        <h2>Kayıt Geçmişi (Commitler)</h2>
+        <div id="history-list" class="history-list"></div>
+        <div class="modal-actions">
+          <button type="button" id="btn-close-history" class="btn">Kapat</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p>Ergin Kaplan &middot; Sistem Defteri</p>
+    </footer>
   </div>
   <script src="app.js"></script>
 </body>
