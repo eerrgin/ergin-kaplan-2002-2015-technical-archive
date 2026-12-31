@@ -2,7 +2,7 @@
 
 Bu depo, 2002 ile 2015 yılları arasında geliştirdiğim veya üzerinde çalıştığım teknik projeleri, programları ve denemeleri bir arada tutmak için oluşturuldu.
 
-Her yıl için ayrı bir klasör bulunuyor. İlgili yılın klasörüne o döneme ait kodları, scriptleri ve notları ekleyeceğim.
+Ek olarak 2022 yılı klasöründe **Ergin Kaplan Sistem Defteri** uygulaması yer alır.
 
 ## Klasörler
 
@@ -20,5 +20,6 @@ Her yıl için ayrı bir klasör bulunuyor. İlgili yılın klasörüne o dönem
 - [2013](2013/)
 - [2014](2014/)
 - [2015](2015/)
+- [2022](2022/) — Sistem Defteri (tarayıcı uygulaması)
 
 Ergin Kaplan
